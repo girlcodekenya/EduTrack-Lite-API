@@ -1,49 +1,44 @@
 from fastapi import APIRouter, HTTPException
 from schemas.user import User
+from services import user_service
 
 router = APIRouter()
 
-users = []
-
 @router.post("/", response_model=User)
 def create_user(user: User):
-    for u in users:
-        if u.id == user.id:
-            raise HTTPException(status_code=400, detail="User already exists")
-    users.append(user)
-    return user
+    try:
+        return user_service.create_user(user)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 @router.get("/", response_model=list[User])
 def get_users():
-    return users
+    return user_service.get_users()
 
 @router.get("/{user_id}", response_model=User)
 def get_user(user_id: int):
-    for u in users:
-        if u.id == user_id:
-            return u
-    raise HTTPException(status_code=404, detail="User not found")
+    user = user_service.get_user(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
 
 @router.put("/{user_id}", response_model=User)
 def update_user(user_id: int, updated_user: User):
-    for i, u in enumerate(users):
-        if u.id == user_id:
-            users[i] = updated_user
-            return updated_user
-    raise HTTPException(status_code=404, detail="User not found")
+    user = user_service.update_user(user_id, updated_user)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
 
 @router.delete("/{user_id}")
 def delete_user(user_id: int):
-    for i, u in enumerate(users):
-        if u.id == user_id:
-            users.pop(i)
-            return {"message": "User deleted"}
-    raise HTTPException(status_code=404, detail="User not found")
+    success = user_service.delete_user(user_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="User not found")
+    return {"message": "User deleted"}
 
 @router.post("/{user_id}/deactivate")
 def deactivate_user(user_id: int):
-    for u in users:
-        if u.id == user_id:
-            u.is_active = False
-            return {"message": "User deactivated"}
-    raise HTTPException(status_code=404, detail="User not found")
+    success = user_service.deactivate_user(user_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="User not found")
+    return {"message": "User deactivated"}

@@ -3,7 +3,7 @@ from schemas.enrollment import Enrollment
 from services.user_service import users
 from services.course_service import courses, enrollments
 
-def enroll_user(enrollment: Enrollment) -> Enrollment:
+def enroll_user(enrollment: Enrollment):
     user = next((u for u in users if u.id == enrollment.user_id), None)
     if not user:
         raise ValueError("User not found")
@@ -24,15 +24,15 @@ def enroll_user(enrollment: Enrollment) -> Enrollment:
     enrollments.append(enrollment)
     return enrollment
 
-def mark_complete(enrollment_id: int) -> bool:
+def mark_complete(enrollment_id: int):
     for e in enrollments:
         if e.id == enrollment_id:
             e.completed = True
             return True
     return False
 
-def get_user_enrollments(user_id: int) -> list[Enrollment]:
+def get_user_enrollments(user_id: int):
     return [e for e in enrollments if e.user_id == user_id]
 
-def get_all_enrollments() -> list[Enrollment]:
+def get_all_enrollments():
     return enrollments

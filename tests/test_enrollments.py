@@ -1,8 +1,21 @@
+import pytest
 from fastapi.testclient import TestClient
 from main import app
 from datetime import date
+from services.user_service import users
+from services.course_service import courses, enrollments
 
 client = TestClient(app)
+
+@pytest.fixture(autouse=True)
+def reset_data():
+    users.clear()
+    courses.clear()
+    enrollments.clear()
+    yield
+    users.clear()
+    courses.clear()
+    enrollments.clear()
 
 def test_enroll_user():
     client.post("/users/", json={"id": 1, "name": "Alice", "email": "alice@example.com"})
